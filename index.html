@@ -161,6 +161,20 @@ footer .merci{font-size:22px}
 .signe{font:clamp(42px,4.200vw,58px)/1.25 var(--plume)}
 footer .pre{position:absolute;inset:auto 0 0;height:clamp(150px,19vw,290px)}
 
+/* film du mariage */
+#film{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;padding:0;border:0;color:var(--ink);background:radial-gradient(ellipse at 50% 45%,#f4efe6,#e6dfd1)}
+#film[open]{display:grid;grid-template-rows:66px minmax(0,1fr)}
+#film div{display:flex;align-items:center;justify-content:space-between;padding:0 12px 0 24px}
+#film p{margin:0;font:400 31px/1.3 var(--plume)}
+#film span{font:italic 500 20px/1 var(--texte);color:var(--doux);margin-left:10px}
+#film button{display:grid;place-items:center;width:46px;height:46px;padding:0;border:0;border-radius:23px;background:none;color:inherit}
+#film button:hover{background:#dfe5d9}
+#film svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2.200;stroke-linecap:round}
+#film section{margin:18px 30px 32px;padding:0;max-width:none;container-type:size;display:grid;place-items:center}
+#film video{display:block;width:min(100cqw,100cqh*16/9);aspect-ratio:16/9;background:#2e3a33;box-shadow:0 0 0 10px var(--tirage),0 2px 4px 10px #4a3f2a24,0 14px 40px 8px #4a3f2a38}
+@media(max-width:760px){#film div{padding:0 6px 0 16px}#film section{margin:8px 14px 20px}#film video{box-shadow:0 0 0 5px var(--tirage),0 2px 4px 5px #4a3f2a24,0 10px 26px 4px #4a3f2a38}}
+@media(max-height:500px){#film[open]{grid-template-rows:48px minmax(0,1fr)}#film section{margin:6px 14px 14px}}
+
 /* photo en grand : un tirage posé sur le papier */
 #vue{position:fixed;inset:0;z-index:20;background:radial-gradient(ellipse at 50% 45%,#f4efe6,#e6dfd1)}
 #piste{height:100%;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;outline:0}
@@ -235,7 +249,7 @@ footer .pre{position:absolute;inset:auto 0 0;height:clamp(150px,19vw,290px)}
   <hr class="filet">
   <p class="date">11 juillet 2026</p>
   <p class="sous">Nos souvenirs en images</p>
-  <p class="actions"><button id="go-diapo" class="plein">Lancer le diaporama</button><a href="#coiffure" class="creux">Commencer l’album</a><a href="#deposer" class="creux depot"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 21V6M9 13l7-7 7 7M6 27h20"/></svg>Déposer vos photos</a></p>
+  <p class="actions"><button id="go-film" class="plein"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M10 6l16 10-16 10z" fill="currentColor"/></svg>Voir le film</button><a href="#coiffure" class="creux">Commencer l’album</a><a href="#deposer" class="creux depot"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 21V6M9 13l7-7 7 7M6 27h20"/></svg>Déposer vos photos</a></p>
   <div class="eventail">
     <figure class="tirage large" style="--r:-5deg;--y:8px"><img src="f/h5.webp" alt="Les mariés assis pendant la cérémonie"></figure>
     <figure class="tirage haute large" style="--r:3deg;--y:-6px"><img src="f/h4.webp" alt="Audrey, les rubans du bouquet à la main"></figure>
@@ -260,6 +274,11 @@ footer .pre{position:absolute;inset:auto 0 0;height:clamp(150px,19vw,290px)}
   <p class="petit"><a href="https://drive.google.com/drive/folders/1YDJSVKNfwG4lyBwSxPTp5qMC6IXhxlrY">Toutes les photos originales sont sur Google Drive</a></p>
   <i class="pre"></i>
 </footer>
+<dialog id="film" aria-label="Le film de notre mariage">
+  <div><p>Notre film <span>7 min 13</span></p><button id="film-x" aria-label="Fermer"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 7l18 18M25 7L7 25"/></svg></button></div>
+  <section><video id="lecteur" poster="v/film.jpg" controls preload="none" playsinline></video></section>
+</dialog>
+
 <div id="vue" role="dialog" aria-modal="true" aria-label="Photo en grand" hidden>
   <div id="piste" tabindex="-1"></div>
   <div id="haut"><p id="legende"></p>
@@ -639,7 +658,11 @@ addEventListener('keydown', e => {
   else return;
   e.preventDefault();
 });
-$('go-diapo').onclick = e => { if (phares.length) { ouvrir(phares, 0, e.currentTarget); jouer(true); } };
+// Film du mariage : la position est gardée si on le ferme puis qu'on le rouvre
+const film = $('film'), lecteur = $('lecteur');
+$('go-film').onclick = () => { if (!lecteur.src) lecteur.src = 'v/film.mp4'; film.showModal(); document.body.classList.add('fige'); lecteur.play().catch(() => {}); };
+film.onclose = () => { lecteur.pause(); document.body.classList.remove('fige'); };
+$('film-x').onclick = () => film.close(); addEventListener('hashchange', () => film.close());
 
 $('menu-liste').append(...MOMENTS.map(([t, l]) => el('nav', {}, el('h3', { textContent: t }), ...l.map(k => el('a', { href: '#' + k, textContent: titre[k] })))));
 if (!calme) $('petales').append(...Array.from({ length: 12 }, (_, i) => {
