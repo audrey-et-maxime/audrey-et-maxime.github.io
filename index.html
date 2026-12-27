@@ -161,12 +161,6 @@ footer .merci{font-size:22px}
 .signe{font:clamp(42px,4.200vw,58px)/1.25 var(--plume)}
 footer .pre{position:absolute;inset:auto 0 0;height:clamp(150px,19vw,290px)}
 
-/* modifier avec Claude */
-details{max-width:600px;margin:0 auto}
-summary{display:inline-flex;align-items:center;min-height:44px;cursor:pointer;color:var(--sauge);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;list-style:none}
-summary::-webkit-details-marker{display:none}
-#msg{margin:0 0 14px;padding:14px 18px;text-align:left;background:var(--tirage);overflow-wrap:anywhere;user-select:all}
-
 /* photo en grand : un tirage posé sur le papier */
 #vue{position:fixed;inset:0;z-index:20;background:radial-gradient(ellipse at 50% 45%,#f4efe6,#e6dfd1)}
 #piste{height:100%;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;outline:0}
@@ -264,12 +258,6 @@ summary::-webkit-details-marker{display:none}
   <p class="merci">Votre présence et votre gentillesse ont fait de cette journée un moment unique, dont nous garderons de merveilleux souvenirs.</p>
   <p class="signe">Audrey &amp; Maxime</p>
   <p class="petit"><a href="https://drive.google.com/drive/folders/1YDJSVKNfwG4lyBwSxPTp5qMC6IXhxlrY">Toutes les photos originales sont sur Google Drive</a></p>
-  <details id="modifier"><summary>Modifier l’album avec Claude</summary>
-    <p>Le site complet est sur <a href="https://github.com/audrey-et-maxime/audrey-et-maxime.github.io">GitHub</a> : code, photos et vidéos. Ouvrez Claude Code avec ce dépôt, puis collez ce message et complétez la fin.</p>
-    <p id="msg">Voici le site de notre album photo de mariage : https://github.com/audrey-et-maxime/audrey-et-maxime.github.io Lis d’abord le README, puis fais les changements dans ce dépôt. Voici ce que je voudrais changer : </p>
-    <p>Pour désigner des photos, mettez-les en favoris, puis utilisez « Copier les liens des originaux » dans Favoris.</p>
-    <button id="copie-msg" class="plein">Copier le message</button>
-  </details>
   <i class="pre"></i>
 </footer>
 <div id="vue" role="dialog" aria-modal="true" aria-label="Photo en grand" hidden>
@@ -653,9 +641,6 @@ addEventListener('keydown', e => {
 });
 $('go-diapo').onclick = e => { if (phares.length) { ouvrir(phares, 0, e.currentTarget); jouer(true); } };
 
-$('copie-msg').onclick = () => navigator.clipboard.writeText($('msg').textContent.trim()).then(
-  () => $('copie-msg').textContent = 'Message copié',
-  () => { getSelection().selectAllChildren($('msg')); $('copie-msg').textContent = 'Message sélectionné, copiez-le'; });
 $('menu-liste').append(...MOMENTS.map(([t, l]) => el('nav', {}, el('h3', { textContent: t }), ...l.map(k => el('a', { href: '#' + k, textContent: titre[k] })))));
 if (!calme) $('petales').append(...Array.from({ length: 12 }, (_, i) => {
   const e = el('i'); e.style.cssText = `--x:${(i * 37 + 6) % 97}%;--c:${['#d995a6', '#b3a5d6', '#edcb7c', '#eab9bf'][i % 4]};--d:${14 + i * 7 % 11}s;--w:${-(i * 5 % 19)}s;--dx:${(i % 2 ? 1 : -1) * (40 + i * 9)}px`; return e;
