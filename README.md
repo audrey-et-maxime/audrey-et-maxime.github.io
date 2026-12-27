@@ -27,12 +27,12 @@ Sur son ordinateur, avec Claude Code installé :
 
 ## Récupérer le film du mariage
 
-Un film récapitulatif de 4 min 16, à télécharger et à garder. Un clic sur le lien lance le téléchargement :
+Le film affiché sur l'accueil (« Voir le film », 7 min 13) est `v/film.mp4`. La première version, de 4 min 16, est à télécharger et à garder. Un clic sur le lien lance le téléchargement :
 
 - [Version téléphone](https://github.com/audrey-et-maxime/audrey-et-maxime.github.io/raw/main/film/Audrey_et_Maxime_version_telephone.mp4) (59 Mo)
 - [Version Full HD](https://github.com/BenoitDUHAMEL/mariage-audrey-maxime/raw/main/film/Audrey_et_Maxime_le_film.mp4) (275 Mo), pour la télévision ou l'ordinateur. Elle est restée dans le dépôt d'origine
 
-Il n'est pas affiché dans l'album. Pour l'y ajouter, il suffit de le demander à Claude.
+Cette première version n'est pas affichée dans l'album.
 
 ## Voir le site
 
@@ -58,8 +58,8 @@ Ce dépôt est public : tout le monde peut voir et copier les photos, où figure
 | `data.json` | La liste des photos, une par ligne |
 | `f/` | Photos de la page d'accueil, couvertures des chapitres, fleurs et papier |
 | `t/`, `p/` | Planches de vignettes et planches de photos en grand |
-| `v/` | Vidéos |
-| `film/` | Film récapitulatif de 4 min 16, version téléphone (59 Mo) |
+| `v/` | Vidéos de la fête et film du mariage (`film.mp4`) |
+| `film/` | Première version du film, 4 min 16, pour téléphone (59 Mo) |
 | `outils/` | Ajout d'une photo, couvertures des chapitres, autres prises de chaque rafale, scripts d'origine, relais des photos des invités (`depot-invites/`) |
 | `CLAUDE.md` | Consignes techniques, lues automatiquement par Claude |
 
