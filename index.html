@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Audrey &amp; Maxime</title>
+<meta name="claude:search" content="Album photo du mariage d'Audrey et Maxime, le 11 juillet 2026. On parcourt la journée chapitre par chapitre, on ouvre les photos en grand, on les télécharge en qualité d'origine, on lance un diaporama, on garde ses favorites et on regarde les vidéos de la fête. Les invités peuvent déposer leurs photos et voir celles des autres. Papier ivoire, tirages à bord blanc, fleurs des champs pastel et écriture anglaise, comme le film du mariage. Galerie photo, album de mariage.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f6f2ea">
+<!--
+Mode d'emploi pour qui modifie cette page
+- Tout est ici : textes dans le HTML, style dans <style>, fonctionnement dans le <script> en fin de page.
+- Titres et ordre des chapitres : tableau CHAP. Regroupements du menu : MOMENTS. Vidéos : tableau FILMS.
+- Couvertures des chapitres : f/c-CHAPITRE.webp, fabriquées par outils/couvertures.py.
+- Photos des invités : elles arrivent dans Google Drive par le relais DEPOT (voir outils/depot-invites/).
+- Retirer une photo : ajouter son identifiant Drive dans RETIREES. La mettre dans les incontournables : EN_AVANT.
+- Les photos sont dans data.json (une par ligne) et les planches d'images des dossiers p/, t/ et f/. Garder leurs chemins.
+-->
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Pinyon+Script&display=swap">
+<style>
+:root{color-scheme:light;--papier:#f6f2ea;--tirage:#fffefb;--ink:#2e3a33;--doux:#5d675f;--filet:#c9c3b4;--sauge:#43564a;--rose:#a84a68;--bleuet:#4a5da8;--g:10px;--b:6px;
+ --ombre:0 1px 2px #4a3f2a26,0 8px 22px #4a3f2a26;--plume:'Pinyon Script','Snell Roundhand',cursive;--texte:'Cormorant Garamond',Garamond,Georgia,serif}
+*{box-sizing:border-box;min-width:0;font-variant-numeric:lining-nums!important}
+html{scroll-padding-top:84px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--papier) url(f/papier.webp) 0 0/360px;color:var(--ink);font:500 20px/1.5 var(--texte);overflow-x:clip}
+body.fige{overflow:hidden}
+a{color:var(--sauge);text-underline-offset:4px;text-decoration-thickness:1px}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--bleuet);outline-offset:3px}
+h1,h2,h3,p,figure{margin:0}
+[hidden]{display:none!important}
+
+.plein,.creux{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:48px;padding:2px 26px 4px;border-radius:24px;font:600 20px/1.1 var(--texte);text-decoration:none;border:1px solid var(--sauge);transition:background .2s,color .2s}
+.plein{background:var(--sauge);color:#fffefb}.creux{background:#fffefb99;color:var(--sauge)}
+.plein:hover{background:#31423a}.creux:hover{background:#e9ede4}
+.filet{width:120px;height:1px;border:0;margin:14px auto 12px;background:var(--filet)}
+
+/* un tirage photo : bord blanc, ombre douce, légèrement incliné, comme dans le film */
+.tirage{background:var(--tirage);padding:8px;box-shadow:var(--ombre);rotate:var(--r,0deg)}
+.tirage img{display:block;width:100%;height:100%;object-fit:cover}
+
+/* la prairie de fleurs ; le bas de l'image est caché */
+.pre{display:block;pointer-events:none;background:url(f/pre.webp) 50% 0/auto 114% repeat-x}
+
+/* navigation */
+#nav{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:4px;height:64px;padding:0 max(10px,2vw);background:var(--papier);box-shadow:0 1px 0 #ddd6c7}
+#accueil{flex:none;font:32px/1 var(--plume);color:var(--ink);text-decoration:none;padding:12px 10px 8px;white-space:nowrap}
+#nav button,#nav a:not(#accueil){display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px 2px;border:0;border-radius:22px;background:none;color:var(--ink);text-decoration:none;font:600 20px/1 var(--texte);white-space:nowrap}
+#nav button:hover,#nav a:not(#accueil):hover,#b-menu[aria-expanded=true]{background:#e9ede4!important}
+#b-menu{margin-left:auto}
+#b-menu span{overflow:hidden;text-overflow:ellipsis;padding-block:4px}
+#b-menu svg{flex:none;width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.500;stroke-linecap:round;stroke-linejoin:round;transition:rotate .2s}
+#b-menu[aria-expanded=true] svg{rotate:180deg}
+#nav [aria-current]{color:var(--rose)!important}
+#fav-lien svg{flex:none;width:19px;height:18px;fill:var(--rose)}
+#fav-n{font-weight:600}
+#menu{position:fixed;z-index:5;top:64px;left:0;right:0;max-height:calc(100dvh - 64px);overflow:auto;background:var(--papier) url(f/papier.webp) 0 0/360px;box-shadow:0 18px 30px #4a3f2a2e;padding:22px max(20px,4vw) 30px}
+#menu div{display:grid;grid-template-columns:repeat(6,auto);justify-content:center;gap:8px clamp(20px,3vw,56px)}
+#menu h3{font:400 31px/1.2 var(--plume);padding:4px 0 6px;border-bottom:1px solid var(--filet);margin-bottom:6px}
+#menu a{display:flex;align-items:center;min-height:44px;color:var(--ink);text-decoration:none;font-weight:600}
+#menu a:hover{color:var(--rose);text-decoration:underline}
+#menu a[aria-current]{color:var(--rose)}
+#voile{position:fixed;inset:0;z-index:4;background:#2e3a3340}
+
+/* ouverture : la page de titre du film */
+#carte{position:relative;display:flex;flex-direction:column;align-items:center;min-height:max(620px,min(calc(100svh - 64px),900px));padding:clamp(26px,5vh,58px) 0 0;overflow:hidden;text-align:center;background:radial-gradient(ellipse 60% 60% at 50% 36%,#fffdf8e6,#fffdf800)}
+h1{font:400 clamp(62px,8.200vw,122px)/1.04 var(--plume);padding:.06em .2em 0;animation:ecrire 1.800s .15s cubic-bezier(.4,.1,.3,1) backwards}
+@keyframes ecrire{from{clip-path:inset(-20% 100% -20% -5%)}to{clip-path:inset(-20% -5% -20% -5%)}}
+.date{font-size:clamp(21px,1.900vw,25px);line-height:1.2;letter-spacing:.06em}
+.sous{font-size:clamp(21px,1.900vw,25px);line-height:1.3;font-style:italic;color:var(--doux)}
+.actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:20px;padding:0 16px;position:relative;z-index:3}
+.eventail{flex:1;display:flex;align-items:flex-end;justify-content:center;width:100%;margin-top:clamp(18px,3vh,34px);padding-bottom:clamp(56px,7vw,96px)}
+.eventail .tirage{flex:none;width:min(24vw,42svh,360px);aspect-ratio:3/2;margin-inline:-.900vw;translate:0 var(--y,0)}
+.eventail .haute{width:min(16vw,28svh,238px);aspect-ratio:2/3}
+#carte .pre{position:absolute;inset:auto 0 0;height:clamp(130px,16vw,215px);z-index:2}
+.petales i{position:absolute;z-index:3;top:-24px;left:var(--x);width:13px;height:10px;border-radius:90% 10% 80% 20%;background:var(--c);opacity:.75;pointer-events:none;animation:tombe var(--d) var(--w) linear infinite}
+@keyframes tombe{0%{transform:translate3d(0,0,0) rotate(0)}50%{transform:translate3d(var(--dx),460px,0) rotate(200deg)}100%{transform:translate3d(0,960px,0) rotate(420deg)}}
+
+/* titres de partie */
+main{padding:0 max(16px,2.400vw);min-height:70vh}
+.attente,.vide{padding:60px 20px 90px;text-align:center;color:var(--doux);font-size:23px;font-style:italic}
+section{padding-top:clamp(56px,6.500vw,104px)}
+.tete{text-align:center;padding-bottom:clamp(20px,2.500vw,36px)}
+h2{font:400 clamp(46px,4.800vw,70px)/1.12 var(--plume)}
+.tete p{color:var(--doux);font-size:22px;font-style:italic}
+.outils{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 26px;margin-top:20px}
+/* page de titre d'un chapitre, avec sa prairie */
+.titre-chap{position:relative;margin:0 calc(max(16px,2.400vw)*-1);padding:clamp(34px,4.500vw,64px) 16px clamp(112px,11.500vw,170px);background:radial-gradient(ellipse 60% 70% at 50% 34%,#fffdf8e6,#fffdf800)}
+.titre-chap h2{font-size:clamp(54px,6.200vw,92px)}
+.titre-chap .pre{position:absolute;inset:auto 0 0;height:clamp(100px,10.500vw,156px)}
+.titre-chap+*{margin-top:22px}
+
+/* sommaire en tirages */
+.sommaire{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(20px,2.600vw,40px) clamp(14px,2vw,32px);max-width:1320px;margin:0 auto;padding:8px 4px}
+.carte{display:block;color:var(--ink);text-decoration:none;text-align:center;background:var(--tirage);padding:9px 9px 14px;box-shadow:var(--ombre);rotate:var(--r);transition:rotate .3s,translate .3s,box-shadow .3s}
+.carte img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;background:#e9e2d5}
+.carte b{display:block;font:400 clamp(27px,2.350vw,35px)/1.12 var(--plume);padding-top:12px}
+.carte small{display:block;font-size:18px;line-height:1.25;color:var(--doux)}
+@media(hover:hover){.carte:hover{rotate:0deg;translate:0 -5px;box-shadow:0 2px 3px #4a3f2a26,0 16px 34px #4a3f2a3d}}
+
+/* grille de photos */
+.grille{position:relative;max-width:1760px;margin-inline:auto}
+.rang{display:flex;gap:var(--g);margin-bottom:var(--g)}
+.ph{position:relative;flex:none;border:var(--b) solid var(--tirage);padding:0;border-radius:0;background:#e6dfd1 no-repeat;box-shadow:0 1px 2px #4a3f2a2e,0 3px 9px #4a3f2a1f;overflow:hidden;transition:translate .2s,box-shadow .2s}
+.ph.aimee::after{content:"";position:absolute;right:7px;bottom:7px;width:24px;height:23px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 30'%3E%3Cpath fill='%23a84a68' stroke='%23fff' stroke-width='2.5' d='M16 27C9 21 3 16 3 10c0-4 3-7 6.500-7C13 3 15 6 16 9c1-3 3.500-6 7-6 3.500 0 6 3 6 7 0 6-6 11-13 17z'/%3E%3C/svg%3E") 0/contain no-repeat}
+.prepare::before{content:"La photo se prépare…";position:absolute;inset:0;display:grid;place-items:center;padding:6px;text-align:center;font:italic 500 18px/1.2 var(--texte);color:var(--doux)}
+@media(hover:hover){.ph:hover{translate:0 -3px;box-shadow:0 2px 3px #4a3f2a2e,0 10px 22px #4a3f2a40}}
+.taille{display:flex;align-items:center;gap:12px;color:var(--doux)}
+input[type=range]{accent-color:var(--sauge);width:140px;height:44px}
+
+/* photos des invités : page de dépôt */
+.sans-depot .depot{display:none!important}
+.creux svg,.plein svg{flex:none;width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2.400;stroke-linecap:round;stroke-linejoin:round}
+.feuille{max-width:820px;margin:0 auto;padding:clamp(20px,4vw,44px);background:var(--tirage);box-shadow:var(--ombre)}
+.feuille label.nom{display:block;font-weight:600;margin-bottom:6px}
+.feuille label.nom small{font-weight:500;font-size:18px;color:var(--doux)}
+.feuille input[type=text]{width:100%;max-width:360px;min-height:48px;padding:4px 14px 6px;border:1px solid #a9a797;border-radius:4px;background:#fff;color:var(--ink);font:500 20px/1.3 var(--texte)}
+.zone{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:26px;padding:clamp(26px,5vw,46px) 16px;border:2px dashed #b9b8a5;border-radius:6px;background:#f6f2ea99;text-align:center;cursor:pointer;transition:background .2s,border-color .2s}
+.zone:hover,.zone.survol{background:#e9ede4;border-color:var(--sauge)}
+.zone:focus-within{outline:3px solid var(--bleuet);outline-offset:3px}
+.zone input{position:absolute;opacity:0;width:1px;height:1px}
+.zone small{font-size:18px;color:var(--doux)}
+@media(hover:none){.zone .glisser{display:none}}
+.choix{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:14px;margin-top:24px}
+.choix:empty{display:none}
+.choix figure{position:relative;aspect-ratio:1;background:#e6dfd1 50%/cover;border:4px solid var(--tirage);box-shadow:0 1px 3px #4a3f2a59}
+.choix figure::after{position:absolute;inset:0;display:grid;place-items:center;font-size:17px;line-height:1.15;text-align:center;padding:4px}
+.choix .envoi::after{content:"Envoi…";background:#fffefbbf;font-weight:600}
+.choix .ok::after{content:"";background:#43564a80 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round' d='M7 17l6 6L25 10'/%3E%3C/svg%3E") 50%/44px no-repeat}
+.choix .rate::after{content:attr(data-e);background:#fffefbe6;color:#8c2f4c;font-weight:600}
+.choix button{position:absolute;z-index:1;top:-12px;right:-12px;width:44px;height:44px;border:0;background:none;padding:0;display:grid;place-items:center}
+.choix button::before{content:"";width:26px;height:26px;border-radius:13px;background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath stroke='%23fff' stroke-width='3.500' stroke-linecap='round' d='M10 10l12 12M22 10L10 22'/%3E%3C/svg%3E") 50%/22px}
+.barre{height:8px;margin:22px 0 8px;border-radius:4px;background:#e3ddcd;overflow:hidden}
+.barre i{display:block;height:100%;width:0;border-radius:4px;background:var(--sauge);transition:width .4s}
+.etat{min-height:30px;margin-top:18px;text-align:center}
+.barre+.etat{margin-top:0}
+.fin{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:14px}
+.avis{max-width:62ch;margin:22px auto 0;text-align:center;font-size:18px;line-height:1.4;color:var(--doux)}
+button:disabled{opacity:.55;cursor:default}
+
+/* fin de chapitre */
+.suite{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;padding:40px 0 10px}
+.voisins{display:flex;justify-content:center;align-items:flex-start;gap:clamp(18px,5vw,80px);padding-top:clamp(44px,5vw,76px)}
+.voisins div{width:min(43vw,250px);text-align:center}
+.voisins p{font-size:22px;font-style:italic;color:var(--doux);margin-bottom:14px}
+
+/* vidéos */
+.films{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 4px 26px}
+.films figure{flex:none;width:min(84vw,520px);scroll-snap-align:center;background:var(--tirage);padding:8px 8px 6px;box-shadow:0 1px 2px #4a3f2a2e,0 5px 14px #4a3f2a26}
+.films figcaption{padding:6px 4px 2px;text-align:center;color:var(--doux)}
+.films video{display:block;width:100%;aspect-ratio:16/9;background:#2e3a33}
+.films.toutes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));max-width:1320px;margin:0 auto;overflow:visible}
+.films.toutes figure{width:auto}
+
+/* merci */
+footer{position:relative;margin-top:clamp(70px,8vw,130px);padding:0 20px clamp(190px,23vw,340px);text-align:center}
+footer .souvenirs{display:flex;justify-content:center;margin-bottom:clamp(30px,4vw,54px)}
+.souvenirs .tirage{width:min(33vw,330px);aspect-ratio:3/2;margin-inline:-.600vw}
+.souvenirs .tirage:nth-child(2){z-index:1;translate:0 12px}
+footer h2{font-size:clamp(56px,6.200vw,88px)}
+footer p{max-width:56ch;margin:0 auto 14px}
+footer .merci{font-size:22px}
+.signe{font:clamp(42px,4.200vw,58px)/1.25 var(--plume)}
+footer .pre{position:absolute;inset:auto 0 0;height:clamp(150px,19vw,290px)}
+
+/* modifier avec Claude */
+details{max-width:600px;margin:0 auto}
+summary{display:inline-flex;align-items:center;min-height:44px;cursor:pointer;color:var(--sauge);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;list-style:none}
+summary::-webkit-details-marker{display:none}
+#msg{margin:0 0 14px;padding:14px 18px;text-align:left;background:var(--tirage);overflow-wrap:anywhere;user-select:all}
+
+/* photo en grand : un tirage posé sur le papier */
+#vue{position:fixed;inset:0;z-index:20;background:radial-gradient(ellipse at 50% 45%,#f4efe6,#e6dfd1)}
+#piste{height:100%;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;outline:0}
+#piste::-webkit-scrollbar{display:none}
+.vue-p{flex:none;width:100%;height:100%;padding:84px 30px 32px;display:grid;place-items:center;scroll-snap-align:center;scroll-snap-stop:always;container-type:size}
+.vue-p div{width:min(100cqw,100cqh*var(--r));aspect-ratio:var(--r);position:relative;background-repeat:no-repeat;box-shadow:0 0 0 10px var(--tirage),0 2px 4px 10px #4a3f2a24,0 14px 40px 8px #4a3f2a38}
+.vue-p i{position:absolute;inset:0;background-repeat:no-repeat;opacity:0;transition:opacity .25s}
+.vue-p i.pret{opacity:1}
+#haut{position:absolute;inset:0 0 auto;height:66px;display:flex;align-items:center;gap:4px;padding:0 12px 0 24px;pointer-events:none}
+#haut>*{pointer-events:auto}
+#legende{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:400 31px/1.3 var(--plume)}
+#legende span{font:italic 500 20px/1 var(--texte);color:var(--doux);margin-left:10px}
+#actions{display:flex;align-items:center;gap:4px}
+#vue button,#vue #actions a{flex:none;display:flex;align-items:center;justify-content:center;gap:8px;min-width:46px;min-height:46px;padding:0 12px;border:0;border-radius:23px;background:none;color:var(--ink);text-decoration:none;font:600 19px/1 var(--texte)}
+#vue button:hover,#vue #actions a:hover{background:#dfe5d9}
+#vue svg{flex:none;width:23px;height:23px;fill:currentColor}
+#vue .trait,#b-coeur path{fill:none;stroke:currentColor;stroke-width:2.200;stroke-linecap:round;stroke-linejoin:round}
+#b-coeur[aria-pressed=true]{color:var(--rose)}
+#b-coeur[aria-pressed=true] path{fill:currentColor}
+#vue #actions #b-dl{background:var(--sauge);color:#fffefb;padding:0 20px 0 15px;margin:0 4px}
+#vue #actions #b-dl:hover{background:#31423a}
+.pause,.joue .jouer{display:none}.joue .pause{display:block}
+#vue .fleche{position:absolute;top:50%;margin-top:-28px;width:56px;height:56px;border-radius:28px;background:#fffefbe6;box-shadow:0 2px 10px #4a3f2a33}
+#b-g{left:12px}#b-d{right:12px}
+@media(hover:none){#vue .fleche{display:none}}
+#toast{position:absolute;left:50%;bottom:34px;translate:-50% 0;width:max-content;max-width:calc(100% - 32px);padding:12px 22px 14px;border-radius:26px;background:var(--ink);color:#fffefb;text-align:center;line-height:1.25;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s;pointer-events:none}
+#toast.vu{opacity:1;visibility:visible}
+
+@media(max-width:1200px){#menu div{grid-template-columns:repeat(3,auto)}}
+@media(max-width:1080px){#carte{min-height:620px}.eventail .tirage{width:25vw}.eventail .haute{width:19vw}.sommaire{grid-template-columns:repeat(3,minmax(0,1fr))}.carte b{font-size:clamp(27px,4vw,36px)}#b-coeur span,#b-play span{display:none}}
+@media(max-width:760px){
+ :root{--g:6px;--b:3px}
+ #nav{padding:0 6px;gap:0}#nav button,#nav a:not(#accueil){padding:0 10px 2px;gap:6px}#accueil{padding-left:8px;font-size:29px}
+ #fav-lien span,#nav .large{display:none!important}
+ #menu h3{font-size:27px}#menu div{grid-template-columns:1fr 1fr;gap:18px 24px;justify-content:stretch}
+ #carte{min-height:min(calc(100svh - 64px),780px);padding-top:34px}
+ h1{font-size:clamp(50px,16vw,104px)}
+ .eventail{padding-bottom:104px;margin-top:22px}
+ .eventail .tirage{width:47vw;margin-inline:-4vw}.eventail .haute{width:41vw;z-index:1}.eventail .large{display:none}
+ #carte .pre{height:138px}
+ .sommaire{grid-template-columns:1fr 1fr;gap:18px 14px}
+ .sommaire .carte:last-child:nth-child(odd){grid-column:1/-1;width:min(74vw,300px);justify-self:center}
+ .carte{padding:7px 7px 12px}.carte b{font-size:clamp(25px,7.200vw,34px);padding-top:9px}
+ .tirage{padding:5px}
+ .taille span{font-size:0}.taille span::after{content:"Taille";font-size:20px}
+ #haut{height:58px;padding:0 6px 0 16px}#legende{font-size:27px;line-height:1.1}#legende span{display:block;margin:0;font-size:18px}
+ .vue-p{padding:66px 16px 100px}
+ .vue-p div{box-shadow:0 0 0 6px var(--tirage),0 2px 4px 6px #4a3f2a24,0 10px 28px 5px #4a3f2a33}
+ #actions{position:fixed;inset:auto 0 0;height:78px;padding:0 8px 8px;justify-content:space-evenly;gap:0}
+ #vue #actions>:is(a,button){flex:1 1 0;flex-direction:column;gap:4px;min-height:60px;padding:4px 2px;margin:0;font-size:17px;border-radius:14px}
+ #actions>* span{display:inline!important}
+ #vue #actions #b-dl{flex:1.350 1 0;margin:0 0 0 4px;padding:4px 2px}
+ #b-plein{display:none!important}
+ #toast{bottom:92px}
+}
+@media(max-width:380px){#nav button,#nav a:not(#accueil){font-size:18px;padding:0 7px 2px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.petales{display:none}}
+</style>
+</head><body>
+<nav id="nav" aria-label="Navigation de l’album">
+  <a href="#" id="accueil" aria-label="Audrey et Maxime, accueil">A &amp; M</a>
+  <button id="b-menu" aria-expanded="false" aria-controls="menu"><span id="menu-nom">Chapitres</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5l6 6 6-6"/></svg></button>
+  <a href="#videos">Vidéos</a>
+  <a href="#invites" class="depot large">Invités</a>
+  <a href="#favoris" id="fav-lien" aria-label="Favoris"><svg viewBox="0 0 32 30" aria-hidden="true"><path d="M16 27C9 21 3 16 3 10c0-4 3-7 6.500-7C13 3 15 6 16 9c1-3 3.500-6 7-6 3.500 0 6 3 6 7 0 6-6 11-13 17z"/></svg><span>Favoris</span><b id="fav-n">0</b></a>
+</nav>
+<div id="menu" hidden><div id="menu-liste"></div></div>
+<div id="voile" hidden></div>
+<header id="carte">
+  <div class="petales" id="petales" aria-hidden="true"></div>
+  <h1>Audrey &amp; Maxime</h1>
+  <hr class="filet">
+  <p class="date">11 juillet 2026</p>
+  <p class="sous">Nos souvenirs en images</p>
+  <p class="actions"><button id="go-diapo" class="plein">Lancer le diaporama</button><a href="#coiffure" class="creux">Commencer l’album</a><a href="#deposer" class="creux depot"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 21V6M9 13l7-7 7 7M6 27h20"/></svg>Déposer vos photos</a></p>
+  <div class="eventail">
+    <figure class="tirage large" style="--r:-5deg;--y:8px"><img src="f/h5.webp" alt="Les mariés assis pendant la cérémonie"></figure>
+    <figure class="tirage haute large" style="--r:3deg;--y:-6px"><img src="f/h4.webp" alt="Audrey, les rubans du bouquet à la main"></figure>
+    <figure class="tirage" style="--r:-2.500deg;--y:4px"><img src="f/h3.webp" alt="Audrey et Maxime les bras levés devant la mairie"></figure>
+    <figure class="tirage haute" style="--r:2.500deg;--y:-8px"><img src="f/h1.webp" alt="Audrey et Maxime sous le saule"></figure>
+    <figure class="tirage" style="--r:5deg;--y:8px"><img src="f/h7.webp" alt="L’ouverture de bal sous les lettres LOVE"></figure>
+  </div>
+  <i class="pre"></i>
+</header>
+<main id="main"><p class="attente">Les photos arrivent…</p></main>
+<footer>
+  <div class="souvenirs">
+    <figure class="tirage" style="--r:-4deg"><img src="f/h2.webp" alt="Leurs mains et leurs alliances" loading="lazy"></figure>
+    <figure class="tirage" style="--r:1.500deg"><img src="f/h8.webp" alt="Dans le combi fleuri" loading="lazy"></figure>
+    <figure class="tirage" style="--r:4deg"><img src="f/h6.webp" alt="Les mariés et leurs proches devant le combi" loading="lazy"></figure>
+  </div>
+  <h2>Merci !</h2>
+  <hr class="filet">
+  <p class="merci">Nous vous remercions pour vos sourires, votre générosité, vos marques d’affection et toutes les délicates attentions témoignées à l’occasion de notre mariage.</p>
+  <p class="merci">Votre présence et votre gentillesse ont fait de cette journée un moment unique, dont nous garderons de merveilleux souvenirs.</p>
+  <p class="signe">Audrey &amp; Maxime</p>
+  <p class="petit"><a href="https://drive.google.com/drive/folders/1YDJSVKNfwG4lyBwSxPTp5qMC6IXhxlrY">Toutes les photos originales sont sur Google Drive</a></p>
+  <details id="modifier"><summary>Modifier l’album avec Claude</summary>
+    <p>Le site complet est sur <a href="https://github.com/audrey-et-maxime/audrey-et-maxime.github.io">GitHub</a> : code, photos et vidéos. Ouvrez Claude Code avec ce dépôt, puis collez ce message et complétez la fin.</p>
+    <p id="msg">Voici le site de notre album photo de mariage : https://github.com/audrey-et-maxime/audrey-et-maxime.github.io Lis d’abord le README, puis fais les changements dans ce dépôt. Voici ce que je voudrais changer : </p>
+    <p>Pour désigner des photos, mettez-les en favoris, puis utilisez « Copier les liens des originaux » dans Favoris.</p>
+    <button id="copie-msg" class="plein">Copier le message</button>
+  </details>
+  <i class="pre"></i>
+</footer>
+<div id="vue" role="dialog" aria-modal="true" aria-label="Photo en grand" hidden>
+  <div id="piste" tabindex="-1"></div>
+  <div id="haut"><p id="legende"></p>
+    <div id="actions">
+      <button id="b-coeur" aria-pressed="false" aria-label="Ajouter aux favoris"><svg viewBox="0 0 32 30"><path d="M16 27C9 21 3 16 3 10c0-4 3-7 6.500-7C13 3 15 6 16 9c1-3 3.500-6 7-6 3.500 0 6 3 6 7 0 6-6 11-13 17z"/></svg><span>Favori</span></button>
+      <button id="b-play" aria-label="Lancer le diaporama"><svg viewBox="0 0 32 32"><path class="jouer" d="M10 6l16 10-16 10z"/><path class="pause" d="M9 6h5v20H9zM19 6h5v20h-5z"/></svg><span>Diaporama</span></button>
+      <button id="b-plein" aria-label="Plein écran"><svg viewBox="0 0 32 32"><path class="trait" d="M5 12V5h7M20 5h7v7M27 20v7h-7M12 27H5v-7"/></svg></button>
+      <a id="b-orig" target="_blank" rel="noopener"><svg viewBox="0 0 32 32" aria-hidden="true"><path class="trait" d="M19 5h8v8M27 5L15 17M13 7H6v19h19v-7"/></svg><span>Original</span></a>
+      <a id="b-dl"><svg viewBox="0 0 32 32" aria-hidden="true"><path class="trait" d="M16 5v15M9 14l7 7 7-7M6 27h20"/></svg><span>Télécharger</span></a>
+    </div>
+    <button id="b-x" aria-label="Fermer"><svg viewBox="0 0 32 32"><path class="trait" d="M7 7l18 18M25 7L7 25"/></svg></button></div>
+  <button id="b-g" class="fleche" aria-label="Photo précédente"><svg viewBox="0 0 32 32"><path class="trait" d="M20 6L10 16l10 10"/></svg></button>
+  <button id="b-d" class="fleche" aria-label="Photo suivante"><svg viewBox="0 0 32 32"><path class="trait" d="M12 6l10 10-10 10"/></svg></button>
+  <p id="toast" role="status"></p>
+</div>
+<script>
+{
+const $ = id => document.getElementById(id);
+// Chapitres dans l'ordre de la journée : identifiant, titre
+const CHAP = [['coiffure','Coiffure'],['maquillage','Maquillage'],['habillage','L’habillage'],['decouverte','La découverte'],['mairie','La mairie'],['ceremonie','La cérémonie'],['vin','Le vin d’honneur'],['rubans','Le bouquet aux rubans'],['discours','Les discours'],['entree','L’entrée dans la salle'],['diner','Le dîner'],['bal','L’ouverture de bal'],['fete','La fête'],['gateau','Le gâteau'],['parc','Au parc']];
+// Menu : les chapitres regroupés par moment de la journée
+const MOMENTS = [['Les préparatifs',['coiffure','maquillage','habillage','decouverte']],['Le grand oui',['mairie','ceremonie']],['Le cocktail',['vin','rubans','discours']],['La soirée',['entree','diner','bal','fete','gateau']],['En septembre',['parc']]];
+const FILMS = [['1818','1 min 03'],['1819','1 min 36'],['1820','8 s'],['1821','2 min 32'],['1822','2 min 03'],['1823','1 min 46'],['1824','1 min 09']];
+// À compléter à la main : identifiants Drive (la partie entre /d/ et /view du lien de la photo)
+const RETIREES = ['1joY1iSHbIxOFjY9HfGxhLx7tYLhLuMx5', '1NSP5B1MGUzXqM4FkkwlCSqT70M8tjN0o', '1vN5n3V4L_AtBQyYM_fl6XuaB5mimYNGB'];   // photos à ne plus montrer (ces trois-là : essais du dépôt des invités)
+const EN_AVANT = [];   // photos à ajouter aux incontournables
+// Relais Google qui range les photos des invités dans le Drive (adresse en /exec). Vide : dépôt et galerie masqués.
+const DEPOT = 'https://script.google.com/macros/s/AKfycbzRqzNfJTdurEWkgTcwWJCF0gyTstMeRUWoFEVuy6YEhtIqc6FUNZ6EJdZcxHTFJCvr/exec';
+if (DEPOT) MOMENTS.push(['Vos photos', ['invites', 'deposer']]); else document.body.classList.add('sans-depot');
+const titre = { ...Object.fromEntries(CHAP), invites: 'Photos des invités', deposer: 'Déposer vos photos' };
+const calme = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const heure = t => t.replace(':', ' h ').replace(/^0/, '');
+const quand = p => p.h ? heure(p.h) : p.prenom ? `par ${p.prenom}` : 'par un invité';
+
+let invites = [], etatInvites = 'attente', photos = [], par = {}, phares = [], grilles = [];
+let favoris = new Set();
+try { favoris = new Set(JSON.parse(localStorage.getItem('am-favoris') || '[]')); } catch {}
+// L'ancienne adresse du site transmet une fois les favoris du visiteur : #page&favoris=ID.ID
+{ const [h, ids] = location.hash.split('&favoris=');
+  if (ids) {
+    ids.split('.').forEach(id => /^[\w-]{20,60}$/.test(id) && favoris.add(id));
+    try { localStorage.setItem('am-favoris', JSON.stringify([...favoris])); } catch {}
+    history.replaceState(null, '', h.length > 1 ? h : location.pathname);
+  } }
+let taille = 1;
+try { taille = +localStorage.getItem('am-taille') || 1; } catch {}
+
+// Une photo est un morceau de planche : [planche, x, y, l, h, L planche, H planche]
+const decoupe = (e, [, x, y, w, h, W, H]) => {
+  e.style.backgroundSize = `${W / w * 100}% ${H / h * 100}%`;
+  e.style.backgroundPosition = `${W > w ? x / (W - w) * 100 : 0}% ${H > h ? y / (H - h) * 100 : 0}%`;
+};
+// Une photo d'invité n'est pas dans une planche : son morceau porte l'adresse de l'image (u), et une adresse de secours (u2)
+const urlT = v => v.u ? `url(${v.u})` : `url(t/${String(v[0]).padStart(2, '0')}.webp)`;
+const srcF = p => p.f.u || `p/${String(p.f[0]).padStart(3, '0')}.webp`;
+
+const veille = new IntersectionObserver(es => es.forEach(e => { const b = e.target, v = b.vig; b.vue = e.isIntersecting; if (b.vue && v.u2) insister([v.u, v.u2], b, () => b.vue && b.isConnected).then(u => { if (u && b.vue) b.style.backgroundImage = `url(${u})`; }); else b.style.backgroundImage = b.vue ? urlT(v) : ''; }), { rootMargin: '900px 0px' });
+
+// Grille justifiée : chaque rang remplit la largeur sans recadrer les photos
+function grille(boite, liste, { base = 230, champ = 't' } = {}) {
+  const pose = () => {
+    const L = boite.clientWidth; if (!L || boite.L === L && boite.base === base * taille) return;
+    boite.L = L; boite.base = base * taille;
+    const css = getComputedStyle(document.documentElement), g = parseFloat(css.getPropertyValue('--g')), bord = 2 * parseFloat(css.getPropertyValue('--b'));
+    const H = Math.max(105, (L < 560 ? 150 : L < 1000 ? 190 : base) * taille);
+    const libre = n => L - (n - 1) * g - n * bord;   // largeur qui reste aux photos, sans les espaces ni les bords blancs
+    const lignes = []; let r = [], s = 0;
+    for (const p of liste) {
+      r.push(p); s += p.t[3] / p.t[4];
+      if (s * H >= libre(r.length)) { lignes.push([r, libre(r.length) / s]); r = []; s = 0; }
+    }
+    if (r.length) lignes.push([r, s * H > L * .8 ? libre(r.length) / s : Math.min(H, libre(r.length) / s)]);
+    boite.querySelectorAll('.ph').forEach(b => veille.unobserve(b));
+    boite.replaceChildren(...lignes.map(([r, h]) => el('div', { className: 'rang' }, ...r.map(p => {
+      const b = el('button', { className: 'ph' + (favoris.has(p.id) ? ' aimee' : ''), photo: p, vig: p[champ] || p.t });
+      b.setAttribute('aria-label', `${titre[p.c]}, ${quand(p)}`);
+      b.style.width = p.t[3] / p.t[4] * h + bord + 'px'; b.style.height = h + bord + 'px';
+      decoupe(b, p[champ] || p.t); b.onclick = () => ouvrir(liste, liste.indexOf(p), b); veille.observe(b); return b;
+    }))));
+  };
+  boite.className = 'grille'; boite.pose = pose; grilles.push(boite); pose();
+}
+const largeur = new ResizeObserver(() => grilles.forEach(g => g.pose()));
+largeur.observe($('main'));
+
+const filet = () => el('hr', { className: 'filet' });
+const tete = (t, info, ...reste) => el('div', { className: 'tete' }, el('h2', { textContent: t }), filet(), el('p', { textContent: info }), ...reste);
+const titreChap = (t, info, ...outils) => el('div', { className: 'titre-chap tete' }, el('h2', { textContent: t }), filet(), el('p', { textContent: info }), ...(outils.length ? [el('div', { className: 'outils' }, ...outils)] : []), el('i', { className: 'pre' }));
+const duree = l => `De ${heure(l[0].h)} à ${heure(l[l.length - 1].h)}`;
+
+// Champs d'une photo : t vignette du chapitre, f grand format, x vignette des incontournables
+
+// Tirage d'un chapitre : couverture, titre, nombre de photos
+const PENCHE = [-1.6, 1.1, -.7, 1.8, -1.2, .9, -1.9, 1.4];
+function carte(k, i = 0) {
+  const img = el('img', { src: `f/c-${k}.webp`, alt: '', width: 640, height: 640, loading: 'lazy' });
+  const a = el('a', { className: 'carte', href: '#' + k }, img, el('b', { textContent: titre[k] }), el('small', { textContent: `${par[k].length} photos` }));
+  a.style.setProperty('--r', PENCHE[i % PENCHE.length] + 'deg'); return a;
+}
+function accueil() {
+  const m = $('main');
+  m.append(el('section', {}, tete('Au fil de la journée', 'Choisissez un moment pour voir toutes ses photos'), el('div', { className: 'sommaire' }, ...CHAP.map(([k], i) => carte(k, i)))));
+  const b = el('div'); m.append(el('section', {}, tete('Les incontournables', 'La journée en quelques photos'), b)); grille(b, phares, { base: 270, champ: 'x' });
+  if (DEPOT) { m.append(sectionInvites); remplirInvites(); }
+  m.append(el('section', {}, tete('La fête en vidéo', `${FILMS.length} vidéos, avec le son`), films()));
+}
+function films() {
+  return el('div', { className: 'films' }, ...FILMS.map(([n, d], i) => {
+    const v = el('video', { src: `v/${n}.mp4`, poster: `v/${n}.jpg`, controls: true, preload: 'none', playsInline: true });
+    v.setAttribute('aria-label', `Vidéo ${i + 1}, ${d}`);
+    v.onplay = () => document.querySelectorAll('video').forEach(o => o !== v && o.pause());
+    return el('figure', {}, v, el('figcaption', { textContent: `Vidéo ${i + 1}, ${d}` }));
+  }));
+}
+function vueVideos() {
+  const f = films(); f.classList.add('toutes'); $('main').append(titreChap('La fête en vidéo', `${FILMS.length} vidéos, avec le son`), f);
+}
+function reglage() {
+  const i = el('input', { type: 'range', id: 'taille', min: .6, max: 1.8, step: .1, value: taille });
+  i.setAttribute('aria-label', 'Taille des photos');
+  i.oninput = () => { taille = +i.value; try { localStorage.setItem('am-taille', taille); } catch {} grilles.forEach(g => g.pose()); };
+  return el('label', { className: 'taille' }, el('span', { textContent: 'Taille des photos' }), i);
+}
+const diaporama = l => { const d = el('button', { className: 'plein', textContent: 'Voir en diaporama' }); d.onclick = () => { ouvrir(l, 0, d); jouer(true); }; return d; };
+function chapitre(k) {
+  const l = par[k], n = CHAP.findIndex(c => c[0] === k), b = el('div'), voisins = el('div', { className: 'voisins' });
+  const voisin = (i, texte) => CHAP[i] && voisins.append(el('div', {}, el('p', { textContent: texte }), carte(CHAP[i][0], i)));
+  voisin(n - 1, 'Juste avant'); voisin(n + 1, 'La suite');
+  $('main').append(titreChap(titre[k], `${l.length} photos, ${k === 'parc' ? 'le 20 septembre, en tenue de mariés' : duree(l).replace('De', 'de')}`, diaporama(l), reglage()),
+    b, voisins, el('div', { className: 'suite' }, el('a', { className: 'creux', href: '#', textContent: 'Retour à l’accueil' })));
+  grille(b, l);
+}
+function vueFavoris() {
+  const l = [...photos, ...invites].filter(p => favoris.has(p.id)), s = l.length > 1 ? 's' : '';
+  if (!l.length) { $('main').append(titreChap('Mes favoris', 'Ouvrez une photo et touchez le cœur : elle vous attendra ici.')); return; }
+  const b = el('div'), c = el('button', { className: 'creux', textContent: 'Copier les liens des originaux' });
+  c.onclick = () => navigator.clipboard.writeText(l.map(p => `${p.n ? 'IMG_' + String(p.n).padStart(4, '0') : 'Photo d’invité'} ${lien(p)}`).join('\n')).then(() => c.textContent = 'Liens copiés', () => c.textContent = 'Copie refusée par le navigateur');
+  $('main').append(titreChap('Mes favoris', `${l.length} photo${s}, gardée${s} sur cet appareil`, diaporama(l), reglage()), b, el('div', { className: 'suite' }, c)); grille(b, l);
+}
+
+// Photos des invités : galerie. Le relais renvoie [identifiant, largeur, hauteur, prénom, date], la plus récente d'abord
+const lh3 = (id, taille) => `https://lh3.googleusercontent.com/d/${encodeURIComponent(id)}=${taille}`;
+function photoInvite([id, l, h, prenom], apercu) {
+  const t = [0, 0, 0, l, h, l, h], f = [...t];
+  t.u = apercu || lh3(id, 'h400'); if (!apercu) t.u2 = `https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=h400`;
+  f.u = lh3(id, 'w2000'); f.u2 = `https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w2000`;
+  return { id, c: 'invites', prenom, t, f };
+}
+const mesure = v => new Promise(r => { const i = new Image(); i.onload = () => r([v[0], i.naturalWidth, i.naturalHeight, v[3]]); i.onerror = () => r(null); i.src = lh3(v[0], 'w300'); });
+async function chargerInvites() {
+  try {
+    const d = await (await fetch(DEPOT)).json(); if (!d.ok) throw 0;
+    // Les photos glissées à la main dans le Drive n'ont pas de dimensions : on les mesure
+    const l = (await Promise.all(d.photos.map(v => v[1] && v[2] ? v : mesure(v)))).filter(Boolean), ici = new Set(invites.map(p => p.id));
+    invites.push(...l.filter(v => !ici.has(v[0]) && !RETIREES.includes(v[0])).map(v => photoInvite(v))); etatInvites = 'pret';
+  } catch { etatInvites = 'erreur'; }
+  if (page === '') remplirInvites(); else if (page === 'invites' || page === 'favoris') { const y = scrollY; page = null; route(); scrollTo(0, y); }
+}
+const boutonDepot = () => { const a = el('a', { className: 'plein', href: '#deposer' }); a.innerHTML = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 21V6M9 13l7-7 7 7M6 27h20"/></svg>Déposer vos photos'; return a; };
+const messageInvites = () => etatInvites === 'attente' ? 'Les photos arrivent…' : etatInvites === 'erreur' ? 'Les photos des invités ne répondent pas pour le moment. Rechargez la page dans quelques minutes.' : 'Pas encore de photo : ajoutez la première !';
+const sectionInvites = el('section');
+function remplirInvites() {
+  const l = invites.slice(0, 14), b = el('div'), n = invites.length;
+  grilles = grilles.filter(g => g.isConnected && !sectionInvites.contains(g));
+  sectionInvites.replaceChildren(tete('Photos des invités', n ? 'La journée vue par vous' : messageInvites()), b, el('div', { className: 'suite' }, boutonDepot(), ...(n > l.length ? [el('a', { className: 'creux', href: '#invites', textContent: `Voir les ${n} photos` })] : [])));
+  if (n) grille(b, l, { base: 220 });
+}
+function vueInvites() {
+  const n = invites.length, b = el('div');
+  $('main').append(titreChap('Photos des invités', n ? `${n} photo${n > 1 ? 's' : ''}, les plus récentes d’abord` : messageInvites(), boutonDepot(), ...(n ? [reglage()] : [])), b);
+  if (n) grille(b, invites);
+}
+
+// Photos des invités : dépôt. La feuille est gardée en mémoire : l'envoi continue si on change de page.
+const COTE = 20 * 1024 * 1024, ERREURS = { taille: 'Trop lourde', format: 'Format refusé', plein: 'Plus de place', jour: 'Réessayez demain' };
+let choix = [], envoiEnCours = false, feuille = null;
+function vueDepot() { feuille ||= creerFeuille(); $('main').append(titreChap('Déposez vos photos', 'Partagez vos plus belles photos du mariage'), feuille); }
+
+// Efface la position GPS d'un JPEG, sans toucher à l'image
+function sansGPS(buf) {
+  const v = new DataView(buf), o = new Uint8Array(buf);
+  try {
+    for (let i = 2; v.getUint8(i) === 0xFF && v.getUint8(i + 1) !== 0xDA; i += 2 + v.getUint16(i + 2)) {
+      if (v.getUint8(i + 1) !== 0xE1) continue;
+      const fin = i + 2 + v.getUint16(i + 2);
+      if (v.getUint32(i + 4) === 0x45786966) {
+        const T = i + 10, le = v.getUint16(T) === 0x4949, u16 = p => v.getUint16(T + p, le), u32 = p => v.getUint32(T + p, le), d = u32(4);
+        for (let k = 0; k < u16(d); k++) {
+          const e = d + 2 + k * 12; if (u16(e) !== 0x8825) continue;
+          const g = u32(e + 8), n = u16(g);
+          for (let m = 0; m < n; m++) { const q = g + 2 + m * 12, L = [0, 1, 1, 2, 4, 8, 1, 1, 2, 4, 8, 4, 8][u16(q + 2)] * u32(q + 4); if (L > 4) o.fill(0, T + u32(q + 8), Math.min(T + u32(q + 8) + L, fin)); }
+          o.fill(0, T + g, Math.min(T + g + 2 + n * 12, fin));
+        }
+      } else if (new TextDecoder('latin1').decode(o.subarray(i + 4, fin)).includes('GPS')) o.fill(32, i + 33, fin);
+    }
+  } catch {}
+  return buf;
+}
+const dessiner = (img, max) => {
+  const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight)), c = el('canvas', { width: Math.round(img.naturalWidth * k), height: Math.round(img.naturalHeight * k) });
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); return c;
+};
+async function ouvrirImage(f) {
+  const u = URL.createObjectURL(f), i = new Image(); i.src = u;
+  try { await i.decode(); return i; } finally { setTimeout(() => URL.revokeObjectURL(u), 0); }
+}
+// Un JPEG part tel quel, sans sa position GPS. Les autres formats et les très gros fichiers sont convertis en JPEG.
+async function preparer(c) {
+  let buf = await c.f.arrayBuffer(); const o = new Uint8Array(buf, 0, 3);
+  if (o[0] === 0xFF && o[1] === 0xD8 && o[2] === 0xFF && buf.byteLength <= COTE) buf = sansGPS(buf);
+  else { const t = dessiner(await ouvrirImage(c.f), 4600), b = await new Promise(r => t.toBlob(r, 'image/jpeg', .93)); c.l = t.width; c.h = t.height; buf = await b.arrayBuffer(); }
+  return new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok(r.result.slice(r.result.indexOf(',') + 1)); r.onerror = ko; r.readAsDataURL(new Blob([buf])); });
+}
+async function envoyer(c, prenom) {
+  const data = await preparer(c);
+  for (let essai = 0; ; essai++) {
+    try {
+      // Corps en texte simple : avec un autre type, le navigateur ferait une demande préalable que Google refuse
+      const r = await (await fetch(DEPOT, { method: 'POST', body: JSON.stringify({ cle: c.cle, nom: c.f.name, prenom, l: c.l, h: c.h, data }), signal: AbortSignal.timeout?.(240000) })).json();
+      if (r.ok || ERREURS[r.erreur]) return r; throw 0;
+    } catch (e) { if (essai === 2) return { ok: false }; await new Promise(r => setTimeout(r, 2500 * (essai + 1))); }
+  }
+}
+function creerFeuille() {
+  const prenom = el('input', { type: 'text', id: 'prenom', maxLength: 30, autocomplete: 'given-name' }), fichiers = el('input', { type: 'file', id: 'fichiers', accept: 'image/*', multiple: true });
+  try { prenom.value = localStorage.getItem('am-prenom') || ''; } catch {}
+  const nom = el('label', { className: 'nom', htmlFor: 'prenom' }, 'Votre prénom ', el('small', { textContent: '(facultatif, affiché avec vos photos)' }));
+  const zone = el('label', { className: 'zone' }, fichiers, el('span', { className: 'creux', textContent: 'Choisir des photos' }), el('small', { className: 'glisser', textContent: 'ou glissez-les ici' }));
+  const boite = el('div', { className: 'choix' }), jauge = el('i'), barre = el('div', { className: 'barre', hidden: true }, jauge), etat = el('p', { className: 'etat' }), fin = el('div', { className: 'fin' });
+  etat.setAttribute('role', 'status');
+  const go = el('button', { className: 'plein', type: 'button' });
+  const reste = () => choix.filter(c => !c.fait && !c.refus), s = n => n > 1 ? 's' : '';
+  const actualiser = () => {
+    const n = reste().length; go.disabled = envoiEnCours; go.textContent = choix.some(c => c.rate) ? `Réessayer (${n} photo${s(n)})` : `Envoyer ${n > 1 ? `mes ${n} photos` : 'ma photo'}`;
+    zone.hidden = envoiEnCours; prenom.disabled = envoiEnCours; if (!envoiEnCours) fin.replaceChildren(...(n ? [go] : []));
+    choix.forEach(c => c.e.querySelector('button').hidden = envoiEnCours || !!c.fait);
+  };
+  const marquer = (c, classe, e = '') => { c.e.className = classe; c.e.dataset.e = e; };
+  async function ajouter(l) {
+    if (envoiEnCours) return;
+    if (choix.length && choix.every(c => c.fait || c.refus)) { choix = []; boite.replaceChildren(); }
+    barre.hidden = true; etat.textContent = '';
+    const neufs = [...l].filter(f => !choix.some(c => c.f.name === f.name && c.f.size === f.size && c.f.lastModified === f.lastModified)).map(f => {
+      const c = { f, cle: Math.random().toString(36).slice(2) + Date.now().toString(36), e: el('figure') }, x = el('button', { type: 'button' });
+      x.setAttribute('aria-label', `Retirer ${f.name}`); x.onclick = () => { choix = choix.filter(o => o !== c); c.e.remove(); actualiser(); };
+      c.e.append(x); boite.append(c.e); return c;
+    });
+    choix.push(...neufs); actualiser();
+    for (const c of neufs) {   // une par une, pour ménager la mémoire des téléphones
+      try { const i = await ouvrirImage(c.f); c.l = i.naturalWidth; c.h = i.naturalHeight; c.apercu = dessiner(i, 500).toDataURL('image/jpeg', .8); c.e.style.backgroundImage = `url(${c.apercu})`; }
+      catch { c.refus = true; marquer(c, 'rate', 'Format non lisible'); actualiser(); }
+    }
+  }
+  fichiers.onchange = () => { ajouter(fichiers.files); fichiers.value = ''; };
+  zone.ondragover = e => { e.preventDefault(); zone.classList.add('survol'); }; zone.ondragleave = () => zone.classList.remove('survol');
+  zone.ondrop = e => { e.preventDefault(); zone.classList.remove('survol'); ajouter([...e.dataTransfer.files].filter(f => f.type.startsWith('image/') || /\.hei[cf]$/i.test(f.name))); };
+  go.onclick = async () => {
+    const file = reste(), total = file.length, qui = prenom.value.trim(); let faites = 0, bonnes = 0, attente = false, motif = '', veilleEcran = null;
+    if (!total) return;
+    try { localStorage.setItem('am-prenom', qui); } catch {}
+    try { veilleEcran = await navigator.wakeLock?.request('screen'); } catch {}
+    envoiEnCours = true; file.forEach(c => c.rate = false); actualiser(); fin.replaceChildren(); barre.hidden = false; jauge.style.width = '3%';
+    const dire = () => etat.textContent = `${faites} photo${s(faites)} sur ${total}. Gardez cette page ouverte.`; dire();
+    const suite = async () => {
+      for (let c; c = file.shift();) {
+        marquer(c, 'envoi'); let r; try { r = await envoyer(c, qui); } catch { r = { ok: false }; }
+        if (r.ok) { c.fait = true; bonnes++; attente ||= r.attente; marquer(c, 'ok'); if (!r.attente) { invites.unshift(photoInvite([r.id, c.l, c.h, qui], c.apercu)); etatInvites = 'pret'; } }
+        else { if (r.erreur === 'format' || r.erreur === 'taille') c.refus = true; else c.rate = true; motif = r.erreur || motif; marquer(c, 'rate', ERREURS[r.erreur] || 'Non envoyée'); }
+        faites++; jauge.style.width = faites / total * 100 + '%'; dire();
+      }
+    };
+    await Promise.all([suite(), suite()]);
+    envoiEnCours = false; veilleEcran?.release().catch(() => {}); actualiser();
+    const mal = total - bonnes, merci = `Merci${qui ? ' ' + qui : ''} !`;
+    etat.textContent = !bonnes ? (motif === 'plein' ? 'Notre espace de stockage est plein. Prévenez-nous, nous ferons de la place !' : motif === 'jour' ? 'Beaucoup de photos sont arrivées aujourd’hui : réessayez demain.' : 'Les photos n’ont pas pu être envoyées. Vérifiez votre connexion, puis réessayez.') : `${merci} ${bonnes > 1 ? `Vos ${bonnes} photos sont` : 'Votre photo est'} ${attente ? 'bien arrivée' + s(bonnes) + '. Mise en ligne très bientôt.' : 'en ligne. Comptez quelques minutes avant l’affichage chez tout le monde.'}${mal ? ` ${mal} n’${mal > 1 ? 'ont' : 'a'} pas pu être envoyée${s(mal)}.` : ''}`;
+    if (bonnes) { barre.hidden = !mal; if (!attente) fin.append(el('a', { className: mal ? 'creux' : 'plein', href: '#invites', textContent: 'Voir les photos des invités' })); }
+    if (page === 'deposer') etat.scrollIntoView({ block: 'center', behavior: calme ? 'auto' : 'smooth' }); else if (page === '') remplirInvites();
+  };
+  return el('div', { className: 'feuille' }, nom, prenom, zone, boite, barre, etat, fin, el('p', { className: 'avis', textContent: 'Vos photos seront visibles par toutes les personnes qui ont l’adresse de ce site. Leur position GPS est effacée avant l’envoi. Pour en faire retirer une, écrivez-nous.' }));
+}
+addEventListener('beforeunload', e => { if (envoiEnCours) e.preventDefault(); });
+
+let page = null, haut = 0;
+function route() {
+  const k = location.hash.slice(1), vue = par[k] || k === 'favoris' || k === 'videos' || DEPOT && (k === 'invites' || k === 'deposer') ? k : '';
+  menu(false);
+  if (vue === page) return;
+  if (page === '') haut = scrollY;
+  const avant = page; page = vue; grilles = []; veille.disconnect(); $('main').replaceChildren();
+  $('carte').hidden = vue !== '';
+  if (vue === 'favoris') vueFavoris(); else if (vue === 'videos') vueVideos(); else if (vue === 'invites') vueInvites(); else if (vue === 'deposer') vueDepot(); else if (vue) chapitre(vue); else accueil();
+  document.querySelectorAll('#nav a, #menu a').forEach(a => a.hash === '#' + vue && vue ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  $('menu-nom').textContent = par[vue] ? titre[vue] : 'Chapitres';
+  document.title = (titre[vue] ? titre[vue] + ', ' : '') + 'Audrey & Maxime';
+  if (avant !== null) scrollTo(0, vue ? 0 : haut);
+}
+function menu(oui) { $('menu').hidden = $('voile').hidden = !oui; $('b-menu').setAttribute('aria-expanded', oui); }
+$('b-menu').onclick = () => menu($('menu').hidden); $('voile').onclick = () => menu(false);
+$('menu').onclick = e => { if (e.target.closest('a')) menu(false); };
+$('accueil').onclick = e => { if (page === '') { e.preventDefault(); scrollTo({ top: 0, behavior: calme ? 'auto' : 'smooth' }); } else haut = 0; };
+
+// Photo en grand
+let liste = [], pos = 0, retour = null, minuteur = 0;
+const piste = $('piste'), lien = p => `https://drive.google.com/file/d/${p.id}/view`;
+const charge = src => { const i = new Image(); i.src = src; return i.decode().then(() => true, () => false); };
+// Juste après un dépôt, Google met une à trois minutes à préparer les images d'un invité : on réessaie, de moins en moins souvent
+async function insister(adresses, e, utile) {
+  for (let i = 0; i < 30 && utile(); i++) {
+    const u = adresses[i % adresses.length]; if (await charge(u)) { e.classList.remove('prepare'); return u; }
+    e.classList.add('prepare');
+    await new Promise(r => setTimeout(r, Math.min(1500 * (i + 1), 10000)));
+  }
+}
+function remplir() {
+  [...piste.children].forEach((s, i) => {
+    const pres = Math.abs(i - pos) <= 2;
+    if (pres && !s.firstChild) {
+      const p = liste[i], d = el('div'), f = el('i'); d.style.setProperty('--r', p.f[3] / p.f[4]);
+      const v = page === '' && p.x || p.t; decoupe(d, v); decoupe(f, p.f); d.append(f); s.append(d);
+      if (v.u2) insister([v.u, v.u2], d, () => d.isConnected).then(u => { if (u) d.style.backgroundImage = `url(${u})`; }); else d.style.backgroundImage = urlT(v);
+      (p.f.u ? insister([p.f.u, p.f.u2], f, () => d.isConnected) : charge(srcF(p)).then(() => srcF(p))).then(u => { if (u) { f.style.backgroundImage = `url(${u})`; f.className = 'pret'; } });
+    } else if (!pres && s.firstChild) s.replaceChildren();
+  });
+}
+function montrer() {
+  const p = liste[pos]; if (!p) return;
+  $('legende').replaceChildren(titre[p.c], el('span', { textContent: `${quand(p)}, ${pos + 1} sur ${liste.length}` }));
+  const f = favoris.has(p.id); $('b-coeur').setAttribute('aria-pressed', f); $('b-coeur').setAttribute('aria-label', f ? 'Retirer des favoris' : 'Ajouter aux favoris');
+  $('b-orig').href = lien(p); $('b-dl').href = original(p); $('b-g').hidden = !pos; $('b-d').hidden = pos === liste.length - 1; remplir();
+}
+function ouvrir(l, i, depuis) {
+  liste = l; pos = i; retour = depuis; $('vue').hidden = false; document.body.classList.add('fige');
+  piste.replaceChildren(...l.map(() => el('div', { className: 'vue-p' })));
+  piste.scrollLeft = i * piste.clientWidth; montrer(); piste.focus({ preventScroll: true });
+}
+function aller(i, doux = !calme) { if (i < 0 || i >= liste.length) return; piste.scrollTo({ left: i * piste.clientWidth, behavior: doux ? 'smooth' : 'auto' }); }
+function fermer() {
+  jouer(false); if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  $('vue').hidden = true; document.body.classList.remove('fige'); piste.replaceChildren();
+  if (page === 'favoris') { page = null; const y = scrollY; route(); scrollTo(0, y); return; }
+  const p = liste[pos], b = [...document.querySelectorAll('.ph')].find(b => b.photo === p && b.offsetParent) || retour;
+  if (b?.isConnected) { b.focus({ preventScroll: true }); if (b.photo && b !== retour) b.scrollIntoView({ block: 'center' }); }
+}
+function jouer(oui) {
+  clearInterval(minuteur); minuteur = oui ? setInterval(() => pos < liste.length - 1 ? aller(pos + 1) : jouer(false), 4000) : 0;
+  $('b-play').classList.toggle('joue', !!minuteur); $('b-play').setAttribute('aria-label', minuteur ? 'Mettre en pause' : 'Lancer le diaporama');
+}
+function aimer() {
+  const p = liste[pos]; favoris.has(p.id) ? favoris.delete(p.id) : favoris.add(p.id);
+  try { localStorage.setItem('am-favoris', JSON.stringify([...favoris])); } catch {}
+  document.querySelectorAll('.ph').forEach(b => b.photo === p && b.classList.toggle('aimee', favoris.has(p.id)));
+  $('fav-n').textContent = favoris.size; montrer();
+}
+// Télécharger : lien direct vers l'original en pleine qualité, envoyé en pièce jointe par Google Drive.
+// Un lien simple est nécessaire : Google refuse que la page lise elle-même le fichier (fetch bloqué).
+const original = p => `https://drive.usercontent.google.com/download?id=${p.id}&export=download`;
+const iOS = /iP(hone|ad|od)/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+let bulle = 0;
+$('b-dl').onclick = () => {
+  jouer(false); clearTimeout(bulle);
+  $('toast').textContent = iOS ? 'La photo sera dans l’app Fichiers, dossier Téléchargements.' : 'Téléchargement lancé : la photo arrive dans vos téléchargements.';
+  $('toast').classList.add('vu'); bulle = setTimeout(() => $('toast').classList.remove('vu'), iOS ? 7000 : 4500);
+};
+piste.addEventListener('scroll', () => { const i = Math.round(piste.scrollLeft / piste.clientWidth); if (i !== pos && liste[i]) { pos = i; montrer(); } }, { passive: true });
+let larg = innerWidth;
+addEventListener('resize', () => { if (innerWidth !== larg) { larg = innerWidth; const i = pos; if (!$('vue').hidden) requestAnimationFrame(() => { pos = i; aller(i, false); montrer(); }); } });
+$('b-g').onclick = () => { jouer(false); aller(pos - 1); }; $('b-d').onclick = () => { jouer(false); aller(pos + 1); };
+$('b-x').onclick = fermer; $('b-coeur').onclick = aimer; $('b-play').onclick = () => jouer(!minuteur);
+$('b-plein').onclick = () => (document.fullscreenElement ? document.exitFullscreen() : $('vue').requestFullscreen()).catch(() => {});
+piste.addEventListener('pointerdown', () => jouer(false));
+addEventListener('keydown', e => {
+  if ($('vue').hidden) { if (e.key === 'Escape' && !$('menu').hidden) { menu(false); $('b-menu').focus(); } return; }
+  if (e.key === 'ArrowRight') { jouer(false); aller(pos + 1); } else if (e.key === 'ArrowLeft') { jouer(false); aller(pos - 1); }
+  else if (e.key === 'Escape') fermer(); else if (e.key === 'f') aimer(); else if (e.key === ' ' && e.target === piste) jouer(!minuteur);
+  else if (e.key === 'Tab') { const t = [...$('vue').querySelectorAll('button,a')].filter(x => x.offsetParent), i = t.indexOf(document.activeElement); e.preventDefault(); t[(i + (e.shiftKey ? -1 : 1) + t.length) % t.length].focus(); return; }
+  else return;
+  e.preventDefault();
+});
+$('go-diapo').onclick = e => { if (phares.length) { ouvrir(phares, 0, e.currentTarget); jouer(true); } };
+
+$('copie-msg').onclick = () => navigator.clipboard.writeText($('msg').textContent.trim()).then(
+  () => $('copie-msg').textContent = 'Message copié',
+  () => { getSelection().selectAllChildren($('msg')); $('copie-msg').textContent = 'Message sélectionné, copiez-le'; });
+$('menu-liste').append(...MOMENTS.map(([t, l]) => el('nav', {}, el('h3', { textContent: t }), ...l.map(k => el('a', { href: '#' + k, textContent: titre[k] })))));
+if (!calme) $('petales').append(...Array.from({ length: 12 }, (_, i) => {
+  const e = el('i'); e.style.cssText = `--x:${(i * 37 + 6) % 97}%;--c:${['#d995a6', '#b3a5d6', '#edcb7c', '#eab9bf'][i % 4]};--d:${14 + i * 7 % 11}s;--w:${-(i * 5 % 19)}s;--dx:${(i % 2 ? 1 : -1) * (40 + i * 9)}px`; return e;
+}));
+$('fav-n').textContent = favoris.size;
+fetch('data.json').then(r => r.json()).then(d => {
+  photos = d.filter(p => !RETIREES.includes(p.id)); for (const [k] of CHAP) par[k] = photos.filter(p => p.c === k);
+  phares = photos.filter(p => p.x || EN_AVANT.includes(p.id)); route(); addEventListener('hashchange', route); if (DEPOT) chargerInvites();
+}).catch(() => { $('main').firstChild.textContent = 'Les photos n’ont pas pu être chargées. Rechargez la page pour réessayer.'; });
+}
+</script>
+</body></html>

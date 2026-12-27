@@ -1,0 +1,14 @@
+__pycache__/
+outils/img/
+outils/vid/
+outils/*.log
+outils/list.json
+outils/an.json
+outils/best.json
+outils/face2.json
+outils/clus.json
+outils/built.json
+outils/emb.npy
+outils/*.task
+outils/*.tflite
+outils/*.jpg
